@@ -131,4 +131,16 @@ def search_headlines(query: str, sections: list[str] | None = None, limit: int =
 
 
 if __name__ == "__main__":
-    mcp.run()
+    import os
+
+    # Local stdio use (Claude Desktop config pointing straight at this file):
+    #   python server.py
+    # Remote HTTP use (deployed, added as a custom connector by URL):
+    #   python server.py --http
+    # Railway (or any host setting $PORT) runs this via the Dockerfile, which
+    # always uses --http.
+    if "--http" in __import__("sys").argv or os.environ.get("MCP_TRANSPORT") == "http":
+        port = int(os.environ.get("PORT", "8000"))
+        mcp.run(transport="streamable-http", host="0.0.0.0", port=port)
+    else:
+        mcp.run()
